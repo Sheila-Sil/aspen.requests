@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Aspen — Obituary Writing, By Request</title>
+<title>ANONYMOUS — Obituary Writing, By Request</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Cormorant:wght@300;400;500&display=swap');
 
@@ -93,15 +93,36 @@
     100%{ transform: translate(-2%,-2%) scale(1); }
   }
 
-  /* Grain overlay for a bit of texture */
-  .grain{
+  /* Grey grainy veil — sits above the fog, translucent so fog drifts show through */
+  .grey-veil{
     position: fixed;
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    opacity: 0.035;
+    background: rgba(70,69,66,0.16);
+    mix-blend-mode: multiply;
+  }
+
+  /* Grain overlay for texture — stronger + visibly grey now */
+  .grain{
+    position: fixed;
+    inset: -20%;
+    width: 140%;
+    height: 140%;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.0;
     mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.55  0 0 0 0 0.54  0 0 0 0 0.52  0 0 0 1.3 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grainShift 1.1s steps(4) infinite;
+  }
+
+  @keyframes grainShift{
+    0%{ transform: translate(0,0); }
+    25%{ transform: translate(-1%,1%); }
+    50%{ transform: translate(1%,-1%); }
+    75%{ transform: translate(-1%,-1%); }
+    100%{ transform: translate(0,0); }
   }
 
   /* ---------- Cursor lantern glow ---------- */
@@ -115,7 +136,7 @@
     border-radius: 50%;
     background: radial-gradient(circle, rgba(214,178,120,0.10) 0%, rgba(214,178,120,0.045) 30%, transparent 70%);
     pointer-events: none;
-    z-index: 2;
+    z-index: 3;
     transition: opacity 0.4s ease;
     will-change: transform;
   }
@@ -184,6 +205,161 @@
     margin: 34px auto 0;
   }
 
+  /* ---------- Read Examples section ---------- */
+  .examples-section{
+    text-align: center;
+    padding: 0 0 64px;
+    margin-bottom: 64px;
+    border-bottom: 1px solid var(--panel-line);
+  }
+
+  .examples-section .examples-lead{
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 22px;
+  }
+
+  button.examples-btn{
+    position: relative;
+    background: transparent;
+    border: 1px solid rgba(232,228,219,0.3);
+    color: var(--ink-dim);
+    font-family: 'EB Garamond', serif;
+    font-size: 15px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    padding: 14px 32px;
+    cursor: pointer;
+    transition: all 0.35s ease;
+  }
+
+  button.examples-btn:hover{
+    border-color: var(--brass);
+    color: var(--brass);
+    background: rgba(176,141,87,0.06);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(176,141,87,0.12);
+  }
+
+  button.examples-btn{
+    transition: all 0.35s ease, transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  button.examples-btn:active{
+    transform: translateY(-1px) scale(0.97);
+    box-shadow: 0 4px 12px rgba(176,141,87,0.14);
+  }
+
+  /* ---------- Paper overlay ---------- */
+  .paper-overlay{
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 6vh 20px 6vh;
+    overflow-y: auto;
+    background: radial-gradient(ellipse at center, rgba(22,20,16,0.7) 0%, rgba(4,4,5,0.88) 75%);
+    backdrop-filter: blur(0px);
+    opacity: 0;
+    transition: opacity 0.5s ease, backdrop-filter 0.5s ease;
+  }
+
+  .paper-overlay.show{
+    display: flex;
+    opacity: 1;
+    backdrop-filter: blur(4px);
+  }
+
+  .paper-page{
+    position: relative;
+    max-width: 620px;
+    width: 100%;
+    background: #efe9d8;
+    color: #2a2620;
+    font-family: 'Cormorant', 'EB Garamond', serif;
+    padding: 62px 52px 56px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.55), 0 2px 0 rgba(0,0,0,0.1);
+    transform: scale(0.5) rotate(-9deg);
+    opacity: 0;
+    transform-origin: center center;
+    will-change: transform, filter, opacity;
+    background-image:
+      radial-gradient(ellipse at top left, rgba(120,100,60,0.06), transparent 55%),
+      radial-gradient(ellipse at bottom right, rgba(120,100,60,0.05), transparent 55%);
+  }
+
+  .paper-wrinkles{
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    mix-blend-mode: multiply;
+    background:
+      linear-gradient(118deg, rgba(0,0,0,0.16) 0%, transparent 10%, transparent 38%, rgba(0,0,0,0.12) 52%, transparent 68%, rgba(0,0,0,0.14) 100%),
+      linear-gradient(206deg, rgba(255,255,255,0.22) 0%, transparent 22%, transparent 58%, rgba(255,255,255,0.16) 100%),
+      linear-gradient(340deg, rgba(0,0,0,0.1) 0%, transparent 30%, transparent 66%, rgba(0,0,0,0.12) 100%);
+  }
+
+  .paper-close{
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    width: 34px;
+    height: 34px;
+    border: none;
+    background: transparent;
+    color: #6b6152;
+    font-family: 'EB Garamond', serif;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 0.25s ease, transform 0.25s ease;
+  }
+  .paper-close:hover{
+    color: #a35b4a;
+    transform: rotate(90deg);
+  }
+  .paper-close:active{
+    transform: rotate(90deg) scale(0.82);
+  }
+
+  .paper-title{
+    font-size: 15px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8a7c5c;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .paper-name{
+    font-size: 30px;
+    font-weight: 500;
+    text-align: center;
+    margin: 0 0 26px;
+    font-style: italic;
+    color: #2a2620;
+  }
+
+  .paper-body{
+    font-size: 18px;
+    line-height: 1.75;
+    text-align: left;
+  }
+
+  .paper-body p{
+    margin: 0 0 16px;
+  }
+
+  @media (max-width: 620px){
+    .paper-page{ padding: 54px 26px 44px; }
+    .paper-body{ font-size: 16.5px; }
+  }
+
   /* ---------- Form ---------- */
   form{
     display: flex;
@@ -198,6 +374,20 @@
     display: flex;
     flex-direction: column;
     gap: 26px;
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fieldRise 0.9s ease forwards;
+  }
+  fieldset:nth-of-type(1){ animation-delay: 0.15s; }
+  fieldset:nth-of-type(2){ animation-delay: 0.32s; }
+  fieldset:nth-of-type(3){ animation-delay: 0.49s; }
+
+  @keyframes fieldRise{
+    to{ opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    fieldset{ opacity: 1; transform: none; animation: none; }
   }
 
   legend{
@@ -357,7 +547,18 @@
   }
 
   button.submit:hover::before{ transform: translateX(0); }
-  button.submit:hover{ color: #0a0a0b; }
+  button.submit:hover{
+    color: #0a0a0b;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(176,141,87,0.2);
+  }
+  button.submit{
+    transition: color 0.4s ease, background 0.4s ease, transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  button.submit:active{
+    transform: translateY(-1px) scale(0.97);
+    box-shadow: 0 6px 14px rgba(176,141,87,0.18);
+  }
 
   .submit-note{
     font-size: 14.5px;
@@ -417,6 +618,7 @@
     .fog-layer{ animation: none; }
     header.hero{ animation: none; opacity: 1; }
     .lantern{ display: none; }
+    .grain{ animation: none; }
   }
 </style>
 </head>
@@ -427,6 +629,7 @@
   <div class="fog-layer fog-2"></div>
   <div class="fog-layer fog-3"></div>
 </div>
+<div class="grey-veil"></div>
 <div class="grain"></div>
 <div class="lantern" id="lantern"></div>
 
@@ -435,9 +638,14 @@
   <header class="hero">
     <div class="eyebrow">Obituary Writing &middot; By Request</div>
     <h1>Every life deserves<br><em>a careful telling.</em></h1>
-    <p class="hero-sub">I'm Aspen. I write obituaries that read like the person did. Honestly, warmly, without cliché. Tell me about them below, and I'll take it from there.</p>
+    <p class="hero-sub">I'm ANONYMOUS. I write obituaries that read like the person did. Honestly, warmly, without cliché. Tell me about them below, and I'll take it from there.</p>
     <div class="rule"></div>
   </header>
+
+  <section class="examples-section">
+    <p class="examples-lead">Curious what a finished piece reads like?</p>
+    <button type="button" class="examples-btn" id="examplesBtn">Read Examples</button>
+  </section>
 
   <form id="obitForm" action="https://formsubmit.co/shuklaaarna2@gmail.com" method="POST">
 
@@ -480,24 +688,12 @@
       </div>
 
       <div class="field">
-        <label for="anecdote">A moment that captures them</label>
-        <p class="hint">One memory, habit, or line they were known for. Optional, but often the piece a reader remembers most.</p>
+        <label for="anecdote">Defining Characteristic</label>
+        <p class="hint">What makes them who they are.</p>
         <textarea id="anecdote" name="A defining moment" placeholder="A small, specific story"></textarea>
       </div>
 
-      <div class="field">
-        <label>Tone</label>
-        <div class="radio-set">
-          <input type="radio" id="tone-warm" name="Tone" value="Warm & reflective" checked>
-          <label for="tone-warm">Warm &amp; reflective</label>
-          <input type="radio" id="tone-formal" name="Tone" value="Formal & traditional">
-          <label for="tone-formal">Formal &amp; traditional</label>
-          <input type="radio" id="tone-light" name="Tone" value="Light, even a little funny">
-          <label for="tone-light">Light, even a little funny</label>
-          <input type="radio" id="tone-spare" name="Tone" value="Spare & understated">
-          <label for="tone-spare">Spare &amp; understated</label>
-        </div>
-      </div>
+      
     </fieldset>
 
     <fieldset>
@@ -532,7 +728,7 @@
 
     <div class="submit-row">
       <button type="submit" class="submit" id="submitBtn">Send request</button>
-      <span class="submit-note">Aspen replies personally, usually within a day.</span>
+      <span class="submit-note">ANONYMOUS replies personally, usually within a day.</span>
     </div>
     <p class="form-error" id="formError">Something went wrong sending this. Please try again, or write directly to shuklaaarna2@gmail.com.</p>
   </form>
@@ -543,9 +739,33 @@
   </div>
 
   <footer>
-    written by <span class="name">Aspen</span> — obituaries, eulogies, and the words in between
+    written by <span class="name">ANONYMOUS</span> — obituaries, eulogies, and the words in between
   </footer>
 
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="paperWarp" x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence id="warpTurb" type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="turb"></feTurbulence>
+      <feDisplacementMap id="warpDisplace" in="SourceGraphic" in2="turb" scale="0" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+    </filter>
+  </defs>
+</svg>
+
+<div class="paper-overlay" id="paperOverlay">
+  <div class="paper-page" id="paperPage">
+    <div class="paper-wrinkles" id="paperWrinkles"></div>
+    <button type="button" class="paper-close" id="paperClose" aria-label="Close">&times;</button>
+    <div class="paper-title">In Loving Memory</div>
+    <div class="paper-name">ANYNOMOUS</div>
+    <div class="paper-body">
+      <p>ANYNOMOUS lived from 2010 to 2036. All their friends said "ur cool" when asked about this individual. The mortal was born on a blood moon in the middle of a gunfight between the hospital workers and a group of Russian terrorists who were time travelers from 1956. Still attached by the umbilical cord, the son of man fought fiercely (they had already learned to walk in the womb due to their psychic abilities), and eventually won the fight unscathed.</p>
+      <p>A natural born elephant toothpaste producer, the homosapien was immensely talented at sniffing out drugs, as a result of them being part werewolf. In 2020, the character single-handedly stopped COVID-19 by politely telling the bats to stop being eaten, as a result of them being part vampire. Later (2030), the life trained with monks in the Andes mountains and honed their psychic skills, making them a formidable foe (alliteration).</p>
+      <p>Unfortunately, the being was soon called to serve in The Vietnam War 2: 2 Vietnam, 2 Furious. ANYNOMOUS was going to be spiders. They just were. They weren't proud of that, but it was going to be hard not to have spiders all over their body after all was said and done. Using their raw power, the fellow was able to defeat the leader of Vietnam, Trá Giang.</p>
+      <p>The specimen died due to being assassinated by former president Abraham Lincoln, who was necromanced to smite the humanoid after they became too powerful.</p>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -575,7 +795,104 @@
     el.addEventListener('blur', () => el.closest('.field') && el.closest('.field').classList.remove('focused'));
   });
 
-  // Form submit — sends to Aspen's inbox via FormSubmit, no page reload
+  // Read Examples paper overlay — crumple open / close
+  const examplesBtn = document.getElementById('examplesBtn');
+  const paperOverlay = document.getElementById('paperOverlay');
+  const paperClose = document.getElementById('paperClose');
+  const paperPage = document.getElementById('paperPage');
+  const paperWrinkles = document.getElementById('paperWrinkles');
+  const warpDisplace = document.getElementById('warpDisplace');
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let paperAnimFrame = null;
+
+  function easeOutCubic(t){ return 1 - Math.pow(1 - t, 3); }
+  function easeInCubic(t){ return t * t * t; }
+
+  function setPaperState(warp, scale, rot, opacity, wrinkleOpacity){
+    warpDisplace.setAttribute('scale', warp);
+    paperPage.style.transform = `scale(${scale}) rotate(${rot}deg)`;
+    paperPage.style.opacity = opacity;
+    paperWrinkles.style.opacity = wrinkleOpacity;
+  }
+
+  function animateUncrumple(onDone){
+    if (paperAnimFrame) cancelAnimationFrame(paperAnimFrame);
+    const duration = reduceMotion ? 1 : 620;
+    const startWarp = 46;
+    const startRot = -9;
+    const startScale = 0.5;
+    const start = performance.now();
+    paperPage.style.filter = 'url(#paperWarp)';
+
+    function frame(now){
+      const t = Math.min(1, (now - start) / duration);
+      const eased = easeOutCubic(t);
+      const warp = startWarp * (1 - eased);
+      const rot = startRot * (1 - eased) * Math.cos(t * 9) * (1 - t) * 1.4 + startRot * (1 - eased) * 0.3;
+      const scale = startScale + (1 - startScale) * eased;
+      const opacity = Math.min(1, t / 0.35);
+      const wrinkleOpacity = (1 - eased) * 0.85;
+      setPaperState(warp.toFixed(2), scale.toFixed(3), rot.toFixed(2), opacity.toFixed(2), wrinkleOpacity.toFixed(2));
+      if (t < 1){
+        paperAnimFrame = requestAnimationFrame(frame);
+      } else {
+        paperPage.style.filter = 'none';
+        setPaperState(0, 1, 0, 1, 0);
+        if (onDone) onDone();
+      }
+    }
+    paperAnimFrame = requestAnimationFrame(frame);
+  }
+
+  function animateCrumple(onDone){
+    if (paperAnimFrame) cancelAnimationFrame(paperAnimFrame);
+    const duration = reduceMotion ? 1 : 360;
+    const start = performance.now();
+    paperPage.style.filter = 'url(#paperWarp)';
+
+    function frame(now){
+      const t = Math.min(1, (now - start) / duration);
+      const eased = easeInCubic(t);
+      const warp = 40 * eased;
+      const rot = 10 * eased;
+      const scale = 1 - 0.55 * eased;
+      const opacity = 1 - eased;
+      const wrinkleOpacity = eased * 0.85;
+      setPaperState(warp.toFixed(2), scale.toFixed(3), rot.toFixed(2), opacity.toFixed(2), wrinkleOpacity.toFixed(2));
+      if (t < 1){
+        paperAnimFrame = requestAnimationFrame(frame);
+      } else {
+        if (onDone) onDone();
+      }
+    }
+    paperAnimFrame = requestAnimationFrame(frame);
+  }
+
+  function openPaper(){
+    paperOverlay.classList.add('show');
+    document.body.style.overflow = 'hidden';
+    setPaperState(46, 0.5, -9, 0, 0.85);
+    requestAnimationFrame(() => animateUncrumple());
+  }
+
+  function closePaper(){
+    animateCrumple(() => {
+      paperOverlay.classList.remove('show');
+      document.body.style.overflow = '';
+      paperPage.style.filter = 'none';
+    });
+  }
+
+  examplesBtn.addEventListener('click', openPaper);
+  paperClose.addEventListener('click', closePaper);
+  paperOverlay.addEventListener('click', (e) => {
+    if (e.target === paperOverlay) closePaper();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && paperOverlay.classList.contains('show')) closePaper();
+  });
+
   const form = document.getElementById('obitForm');
   const confirmEl = document.getElementById('confirm');
   const submitBtn = document.getElementById('submitBtn');
