@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aspen — Obituary Writing, By Request</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Cormorant:wght@300;400;500&display=swap');
+
+  :root{
+    --bg:#0a0a0b;
+    --bg-deep:#050506;
+    --panel:#111113;
+    --panel-line: rgba(232,228,219,0.08);
+    --ink:#e8e4d9;
+    --ink-dim:#a8a49a;
+    --ink-faint:#6b675f;
+    --brass:#b08d57;
+    --brass-dim: rgba(176,141,87,0.35);
+    --candle: rgba(214,178,120,0.9);
+    --error:#a35b4a;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'EB Garamond', serif;
+    font-size: 18px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    position: relative;
+    min-height: 100vh;
+  }
+
+  /* ---------- Fog layers ---------- */
+  .fog-field{
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(20,20,24,0.6), transparent 60%),
+      radial-gradient(ellipse at 80% 70%, rgba(15,15,18,0.6), transparent 60%),
+      var(--bg-deep);
+  }
+
+  .fog-layer{
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    top: -50%;
+    left: -50%;
+    background-repeat: no-repeat;
+    filter: blur(40px);
+    opacity: 0.5;
+    will-change: transform;
+  }
+
+  .fog-1{
+    background:
+      radial-gradient(circle at 30% 40%, rgba(70,68,64,0.35), transparent 35%),
+      radial-gradient(circle at 70% 60%, rgba(50,49,46,0.3), transparent 30%);
+    animation: drift1 70s linear infinite;
+  }
+  .fog-2{
+    background:
+      radial-gradient(circle at 60% 30%, rgba(60,58,54,0.28), transparent 32%),
+      radial-gradient(circle at 25% 75%, rgba(45,44,41,0.32), transparent 30%);
+    animation: drift2 95s linear infinite;
+  }
+  .fog-3{
+    background: radial-gradient(circle at 50% 50%, rgba(80,77,70,0.18), transparent 40%);
+    animation: drift3 130s linear infinite;
+  }
+
+  @keyframes drift1{
+    0%{ transform: translate(0,0) scale(1); }
+    50%{ transform: translate(4%, -3%) scale(1.05); }
+    100%{ transform: translate(0,0) scale(1); }
+  }
+  @keyframes drift2{
+    0%{ transform: translate(0,0) scale(1.05); }
+    50%{ transform: translate(-5%, 4%) scale(1); }
+    100%{ transform: translate(0,0) scale(1.05); }
+  }
+  @keyframes drift3{
+    0%{ transform: translate(-2%,-2%) scale(1); }
+    50%{ transform: translate(3%, 2%) scale(1.08); }
+    100%{ transform: translate(-2%,-2%) scale(1); }
+  }
+
+  /* Grain overlay for a bit of texture */
+  .grain{
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.035;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- Cursor lantern glow ---------- */
+  .lantern{
+    position: fixed;
+    top: 0; left: 0;
+    width: 480px;
+    height: 480px;
+    margin-left: -240px;
+    margin-top: -240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(214,178,120,0.10) 0%, rgba(214,178,120,0.045) 30%, transparent 70%);
+    pointer-events: none;
+    z-index: 2;
+    transition: opacity 0.4s ease;
+    will-change: transform;
+  }
+
+
+  /* ---------- Layout ---------- */
+  .wrap{
+    position: relative;
+    z-index: 4;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 32px 140px;
+  }
+
+  header.hero{
+    padding-top: 14vh;
+    padding-bottom: 8vh;
+    text-align: center;
+    border-bottom: 1px solid var(--panel-line);
+    margin-bottom: 64px;
+    opacity: 0;
+    animation: rise 1.6s ease forwards;
+  }
+
+  @keyframes rise{
+    from{ opacity:0; transform: translateY(14px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  .eyebrow{
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 13px;
+    color: var(--brass);
+    margin-bottom: 22px;
+  }
+
+  h1{
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: clamp(40px, 7vw, 66px);
+    line-height: 1.05;
+    margin: 0 0 20px;
+    letter-spacing: 0.01em;
+  }
+  h1 em{
+    font-style: italic;
+    font-weight: 400;
+    color: var(--ink-dim);
+  }
+
+  .hero-sub{
+    max-width: 480px;
+    margin: 0 auto;
+    color: var(--ink-dim);
+    font-size: 19px;
+    line-height: 1.7;
+  }
+
+  .rule{
+    width: 44px;
+    height: 1px;
+    background: var(--brass-dim);
+    margin: 34px auto 0;
+  }
+
+  /* ---------- Form ---------- */
+  form{
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  fieldset{
+    border: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+
+  legend{
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 4px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--panel-line);
+    width: 100%;
+  }
+
+  .field{
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    position: relative;
+  }
+
+  .field label{
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    font-family: 'EB Garamond', serif;
+  }
+
+  .field .hint{
+    font-size: 14.5px;
+    font-style: italic;
+    color: var(--ink-faint);
+    margin-top: -3px;
+  }
+
+  .row-2{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="date"],
+  textarea,
+  select{
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(232,228,219,0.18);
+    color: var(--ink);
+    font-family: 'EB Garamond', serif;
+    font-size: 18px;
+    padding: 8px 2px 12px;
+    outline: none;
+    transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    width: 100%;
+  }
+
+  select{
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23a8a49a'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 2px center;
+    padding-right: 20px;
+  }
+  select option{ background: var(--panel); color: var(--ink); }
+
+  textarea{
+    resize: vertical;
+    min-height: 110px;
+    line-height: 1.65;
+  }
+
+  input::placeholder, textarea::placeholder{
+    color: var(--ink-faint);
+    opacity: 0.6;
+    font-style: italic;
+  }
+
+  input:focus, textarea:focus, select:focus{
+    border-bottom-color: var(--brass);
+    box-shadow: 0 1px 0 0 var(--brass);
+  }
+
+  .field.focused label{ color: var(--brass); }
+
+  .radio-set{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .radio-set input{ display:none; }
+
+  .radio-set label{
+    text-transform: none;
+    letter-spacing: 0.01em;
+    font-size: 16px;
+    color: var(--ink-dim);
+    border: 1px solid rgba(232,228,219,0.16);
+    padding: 9px 18px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'EB Garamond', serif;
+  }
+
+  .radio-set input:checked + label{
+    border-color: var(--brass);
+    color: var(--brass);
+    background: rgba(176,141,87,0.08);
+  }
+
+  .radio-set label:hover{
+    border-color: rgba(232,228,219,0.4);
+    color: var(--ink);
+  }
+
+  /* ---------- Submit ---------- */
+  .submit-row{
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+  }
+
+  button.submit{
+    position: relative;
+    background: transparent;
+    border: 1px solid var(--brass);
+    color: var(--brass);
+    font-family: 'EB Garamond', serif;
+    font-size: 16px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 16px 38px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: color 0.4s ease, background 0.4s ease;
+  }
+
+  button.submit:disabled{
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  button.submit::before{
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--brass);
+    transform: translateX(-101%);
+    transition: transform 0.45s cubic-bezier(.65,0,.35,1);
+    z-index: -1;
+  }
+
+  button.submit:hover::before{ transform: translateX(0); }
+  button.submit:hover{ color: #0a0a0b; }
+
+  .submit-note{
+    font-size: 14.5px;
+    font-style: italic;
+    color: var(--ink-faint);
+  }
+
+  .form-error{
+    display: none;
+    font-size: 14.5px;
+    font-style: italic;
+    color: var(--error);
+  }
+  .form-error.show{ display: block; }
+
+  footer{
+    text-align: center;
+    margin-top: 100px;
+    padding-top: 30px;
+    border-top: 1px solid var(--panel-line);
+    color: var(--ink-faint);
+    font-size: 14px;
+    letter-spacing: 0.05em;
+  }
+  footer .name{
+    color: var(--brass);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    letter-spacing: 0.08em;
+  }
+
+  /* success state */
+  .confirm{
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+    animation: rise 1s ease forwards;
+  }
+  .confirm.show{ display: block; }
+  form.hide{ display: none; }
+  .confirm h2{
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 34px;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+  .confirm p{ color: var(--ink-dim); }
+
+  @media (max-width: 620px){
+    .row-2{ grid-template-columns: 1fr; }
+    .wrap{ padding: 0 22px 100px; }
+    header.hero{ padding-top: 10vh; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .fog-layer{ animation: none; }
+    header.hero{ animation: none; opacity: 1; }
+    .lantern{ display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="fog-field">
+  <div class="fog-layer fog-1"></div>
+  <div class="fog-layer fog-2"></div>
+  <div class="fog-layer fog-3"></div>
+</div>
+<div class="grain"></div>
+<div class="lantern" id="lantern"></div>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">Obituary Writing &middot; By Request</div>
+    <h1>Every life deserves<br><em>a careful telling.</em></h1>
+    <p class="hero-sub">I'm Aspen. I write obituaries that read like the person did. Honestly, warmly, without cliché. Tell me about them below, and I'll take it from there.</p>
+    <div class="rule"></div>
+  </header>
+
+  <form id="obitForm" action="https://formsubmit.co/shuklaaarna2@gmail.com" method="POST">
+
+    <input type="hidden" name="_subject" value="New obituary request">
+    <input type="hidden" name="_template" value="table">
+    <input type="hidden" name="_captcha" value="false">
+
+    <fieldset>
+      <legend>About the person</legend>
+
+      <div class="field">
+        <label for="fullName">Full name</label>
+        <input type="text" id="fullName" name="Full name" placeholder="As they were known, and formally if different" required>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="birthDate">Born</label>
+          <input type="date" id="birthDate" name="Born">
+        </div>
+        <div class="field">
+          <label for="deathDate">Passed</label>
+          <input type="date" id="deathDate" name="Passed">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="relation">Your relationship to them</label>
+        <input type="text" id="relation" name="Relationship" placeholder="e.g. daughter, close friend, colleague">
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>The telling</legend>
+
+      <div class="field">
+        <label for="lifeDetails">Their story, in your words</label>
+        <p class="hint">Places they lived, work they did, what they loved, who they leave behind.</p>
+        <textarea id="lifeDetails" name="Their story" placeholder="Start anywhere. I'll shape it." required></textarea>
+      </div>
+
+      <div class="field">
+        <label for="anecdote">A moment that captures them</label>
+        <p class="hint">One memory, habit, or line they were known for. Optional, but often the piece a reader remembers most.</p>
+        <textarea id="anecdote" name="A defining moment" placeholder="A small, specific story"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Tone</label>
+        <div class="radio-set">
+          <input type="radio" id="tone-warm" name="Tone" value="Warm & reflective" checked>
+          <label for="tone-warm">Warm &amp; reflective</label>
+          <input type="radio" id="tone-formal" name="Tone" value="Formal & traditional">
+          <label for="tone-formal">Formal &amp; traditional</label>
+          <input type="radio" id="tone-light" name="Tone" value="Light, even a little funny">
+          <label for="tone-light">Light, even a little funny</label>
+          <input type="radio" id="tone-spare" name="Tone" value="Spare & understated">
+          <label for="tone-spare">Spare &amp; understated</label>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Logistics</legend>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="length">Approximate length</label>
+          <select id="length" name="Length">
+            <option value="Brief (150–250 words)">Brief (150–250 words)</option>
+            <option value="Standard (300–500 words)" selected>Standard (300–500 words)</option>
+            <option value="Extended (600+ words)">Extended (600+ words)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="deadline">Needed by</label>
+          <input type="date" id="deadline" name="Needed by">
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="name">Your name</label>
+          <input type="text" id="name" name="Your name" required>
+        </div>
+        <div class="field">
+          <label for="email">Your email</label>
+          <input type="email" id="email" name="Your email" placeholder="for drafts and questions" required>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="submit-row">
+      <button type="submit" class="submit" id="submitBtn">Send request</button>
+      <span class="submit-note">Aspen replies personally, usually within a day.</span>
+    </div>
+    <p class="form-error" id="formError">Something went wrong sending this. Please try again, or write directly to shuklaaarna2@gmail.com.</p>
+  </form>
+
+  <div class="confirm" id="confirm">
+    <h2>Received, with care.</h2>
+    <p>Thank you for trusting me with this. I'll read everything closely and be in touch soon to begin the first draft.</p>
+  </div>
+
+  <footer>
+    written by <span class="name">Aspen</span> — obituaries, eulogies, and the words in between
+  </footer>
+
+</div>
+
+<script>
+  // Cursor lantern glow
+  const lantern = document.getElementById('lantern');
+  let mx = window.innerWidth/2, my = window.innerHeight/2;
+  let lx = mx, ly = my;
+
+  window.addEventListener('mousemove', (e) => {
+    mx = e.clientX; my = e.clientY;
+  });
+
+  function animateLantern(){
+    lx += (mx - lx) * 0.08;
+    ly += (my - ly) * 0.08;
+    lantern.style.transform = `translate(${lx}px, ${ly}px)`;
+    requestAnimationFrame(animateLantern);
+  }
+  animateLantern();
+
+  document.addEventListener('mouseleave', () => { lantern.style.opacity = '0'; });
+  document.addEventListener('mouseenter', () => { lantern.style.opacity = '1'; });
+
+  // Field focus states
+  document.querySelectorAll('input, textarea, select').forEach(el => {
+    el.addEventListener('focus', () => el.closest('.field') && el.closest('.field').classList.add('focused'));
+    el.addEventListener('blur', () => el.closest('.field') && el.closest('.field').classList.remove('focused'));
+  });
+
+  // Form submit — sends to Aspen's inbox via FormSubmit, no page reload
+  const form = document.getElementById('obitForm');
+  const confirmEl = document.getElementById('confirm');
+  const submitBtn = document.getElementById('submitBtn');
+  const errorEl = document.getElementById('formError');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorEl.classList.remove('show');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending…';
+
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: new FormData(form)
+      });
+
+      if (!response.ok) throw new Error('Request failed');
+
+      form.classList.add('hide');
+      confirmEl.classList.add('show');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      errorEl.classList.add('show');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Send request';
+    }
+  });
+</script>
+
+</body>
+</html>
